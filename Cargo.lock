@@ -1031,9 +1031,9 @@ dependencies = [
 
 [[package]]
 name = "tidy"
-version = "2.1.1"
+version = "2.1.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "19d66f7a7281a7af4a04264abe9c47ada3422e4833a5aa3b8d236b8d1904446c"
+checksum = "a2d7ac35fed7ea42104732b6f3513632adadad60e62ae002151e2aca7de5c20b"
 dependencies = [
  "bitflags",
  "bumpalo",

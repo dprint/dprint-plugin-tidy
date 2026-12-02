@@ -29,7 +29,7 @@ dprint-core = { version = "0.75.2", default-features = false }
 serde = { version = "1.0.210", features = ["derive"] }
 serde_json = { version = "1.0" }
 thiserror = "2"
-tidy = { version = "2.1.1", features = ["config"] }
+tidy = { version = "2.1.2", features = ["config"] }
 
 [dev-dependencies]
 dprint-development = "0.12.1"
