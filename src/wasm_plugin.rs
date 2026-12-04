@@ -72,7 +72,7 @@ impl SyncPluginHandler<Configuration> for TidyPluginHandler {
       return Ok(None); // tidy doesn't format ranges
     }
 
-    let text = String::from_utf8_lossy(&request.file_bytes);
+    let text = String::from_utf8(request.file_bytes)?;
     let maybe_text =
       super::format_text::format_text_with_formatter(&mut self.formatter, request.file_path, &text, request.config)
         .map_err(CoreFormatError::new)?;
