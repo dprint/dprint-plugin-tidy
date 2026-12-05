@@ -6,6 +6,7 @@ use dprint_core::configuration::GlobalConfiguration;
 use dprint_core::generate_plugin_code;
 use dprint_core::plugins::CheckConfigUpdatesMessage;
 use dprint_core::plugins::ConfigChange;
+use dprint_core::plugins::FileEncoding;
 use dprint_core::plugins::FileMatchingInfo;
 use dprint_core::plugins::FormatError as CoreFormatError;
 use dprint_core::plugins::FormatResult;
@@ -78,6 +79,11 @@ impl SyncPluginHandler<Configuration> for TidyPluginHandler {
     let maybe_text =
       super::format_text::format_text_with_formatter(&mut self.formatter, request.file_path, &text, request.config)
         .map_err(CoreFormatError::new)?;
+    if encoding == FileEncoding::Utf8Bom {
+      // formatting removes a UTF-8 byte order mark, so the file changes even when the
+      // text is already formatted
+      return Ok(Some(FileEncoding::Utf8.encode(maybe_text.unwrap_or(text))));
+    }
     Ok(maybe_text.map(|t| encoding.encode(t)))
   }
 }
