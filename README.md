@@ -56,7 +56,7 @@ Each section has an `enabled` option, which is `true` by default: `html`, `vue`,
 
 A file with a syntax error is reported as an error rather than formatted, and range formatting isn't supported.
 
-For an overview of the config, see https://github.com/dprint/dprint-plugin-tidy/blob/main/deployment/schema.json
+For an overview of the config, see https://dprint.dev/plugins/tidy/config/
 
 ## JS Formatting API
 
