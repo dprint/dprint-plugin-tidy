@@ -132,7 +132,7 @@ pub fn resolve_config(
 
 /// Gets if the name is that of a section of the configuration (ex. `js` or `markdown`).
 fn is_section(name: &str) -> bool {
-  tidy::schema::SECTIONS.contains(&name)
+  tidy::schema::sections().any(|section| section == name)
 }
 
 fn resolve_enabled(
@@ -168,7 +168,56 @@ fn to_tidy_options(tidy_config: &Value) -> Result<tidy::Options, ConfigurationDi
   })?;
   let mut options = tidy::Options::default();
   config.apply(&mut options);
+  sort_tailwind_classes(&config, &mut options)?;
   Ok(options)
+}
+
+/// Sets the Tailwind CSS class sorting of each language that the configuration
+/// turns it on for, which `apply` leaves to tidy's file based resolver.
+///
+/// The plugin can't read files, so it always sorts with Tailwind CSS's own theme.
+fn sort_tailwind_classes(
+  config: &tidy::config::Config,
+  options: &mut tidy::Options,
+) -> Result<(), ConfigurationDiagnostic> {
+  use tidy::Language;
+  use tidy::css::Dialect;
+  use tidy::tailwind::Names;
+  use tidy::tailwind::Sort;
+  use tidy::tailwind::Tailwind;
+
+  let targets: [(Language, &mut Option<Sort>); 8] = [
+    (Language::Html, &mut options.html.tailwind),
+    (Language::Vue, &mut options.vue.tailwind),
+    (Language::Handlebars, &mut options.handlebars.tailwind),
+    (Language::Css(Dialect::Css), &mut options.css.tailwind),
+    (Language::Css(Dialect::Sass), &mut options.sass.tailwind),
+    (Language::Js(tidy::js::Dialect::Js), &mut options.js.tailwind),
+    (Language::Astro, &mut options.astro.tailwind),
+    (Language::Svelte, &mut options.svelte.tailwind),
+  ];
+  let mut theme = None;
+  for (language, target) in targets {
+    let settings = config.tailwind_of(language);
+    if !settings.is_enabled() {
+      continue;
+    }
+    if settings.stylesheet.is_some() {
+      return Err(ConfigurationDiagnostic {
+        property_name: "tailwind.stylesheet".to_string(),
+        message: "`tailwind.stylesheet` isn't supported because the plugin can't read files. Classes sort with Tailwind CSS's own theme.".to_string(),
+      });
+    }
+    let names = |list: &Option<Vec<String>>| Names::new(list.as_deref().unwrap_or_default());
+    *target = Some(Sort {
+      tailwind: theme.get_or_insert_with(|| Arc::new(Tailwind::default())).clone(),
+      attributes: names(&settings.attributes),
+      functions: names(&settings.functions),
+      preserve_whitespace: settings.preserve_whitespace.unwrap_or(false),
+      preserve_duplicates: settings.preserve_duplicates.unwrap_or(false),
+    });
+  }
+  Ok(())
 }
 
 /// Gets the property an error from tidy is about, which it quotes in backticks
@@ -202,7 +251,7 @@ fn to_properties(tidy_config: Value, disabled_sections: &[String]) -> Map<String
       }
     }
   }
-  for section in tidy::schema::SECTIONS {
+  for section in tidy::schema::sections() {
     let is_enabled = !disabled_sections.iter().any(|disabled| disabled == section);
     properties.insert(format!("{section}.enabled"), is_enabled.into());
   }

@@ -18,7 +18,8 @@
         "bracketSameLine",
         "singleAttributePerLine",
         "ignore",
-        "embedded"
+        "embedded",
+        "tailwind"
       ]
     },
     {
@@ -35,6 +36,25 @@
       ]
     },
     {
+      "title": "Astro",
+      "properties": [
+        "astro.enabled",
+        "astro.shorthand",
+        "astro.frontMatter",
+        "astro.indentBlocks",
+        "astro.compress"
+      ]
+    },
+    {
+      "title": "Svelte",
+      "properties": [
+        "svelte.enabled",
+        "svelte.sortOrder",
+        "svelte.allowShorthand",
+        "svelte.indentBlocks"
+      ]
+    },
+    {
       "title": "Handlebars",
       "properties": [
         "handlebars.enabled",
@@ -42,9 +62,16 @@
       ]
     },
     {
-      "title": "CSS, SCSS and Less",
+      "title": "CSS, SCSS, Less and Sass",
       "properties": [
         "css.enabled"
+      ]
+    },
+    {
+      "title": "Sass",
+      "properties": [
+        "sass.enabled",
+        "sass.dialect"
       ]
     },
     {
@@ -217,7 +244,7 @@
         "auto",
         "ignore"
       ],
-      "description": "Whitespace sensitivity in HTML, Vue, Handlebars and XML. `strict` for XML.",
+      "description": "Whitespace sensitivity in HTML, Vue, Handlebars, Astro, Svelte and XML. `strict` for XML.",
       "default": "auto"
     },
     "quote": {
@@ -292,6 +319,65 @@
       "description": "Format the code of other languages inside a file.",
       "default": true
     },
+    "tailwind": {
+      "anyOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "object",
+          "title": "Tailwind",
+          "description": "Sort classes as `true` does, with these settings.",
+          "properties": {
+            "attributes": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "More attributes whose values are classes, besides `class`, `className` and each framework's own. An entry in slashes is a regular expression: `\"/^data-/\"`.",
+              "default": []
+            },
+            "functions": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Functions whose arguments are classes, like `clsx` or `cn`. An entry in slashes is a regular expression.",
+              "default": []
+            },
+            "preserve": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "object",
+                  "title": "TailwindPreserve",
+                  "properties": {
+                    "whitespace": {
+                      "type": "boolean",
+                      "description": "Keep the whitespace around and between classes.",
+                      "default": false
+                    },
+                    "duplicates": {
+                      "type": "boolean",
+                      "description": "Keep duplicate classes.",
+                      "default": false
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              ],
+              "description": "Keep whitespace and duplicate classes: `true` for both.",
+              "default": false
+            }
+          },
+          "additionalProperties": false
+        }
+      ],
+      "description": "Sort Tailwind CSS classes as `prettier-plugin-tailwindcss` does, in HTML, Vue, Handlebars, Astro, Svelte, JSX, scripts and `@apply`, with Tailwind CSS's own theme. A section's settings override the top-level ones one by one.",
+      "default": false
+    },
     "html.enabled": {
       "type": "boolean",
       "default": true,
@@ -315,6 +401,82 @@
         ]
       }
     },
+    "astro.enabled": {
+      "type": "boolean",
+      "default": true,
+      "description": "Whether to format Astro files."
+    },
+    "astro.shorthand": {
+      "type": "boolean",
+      "description": "Write `name={name}` as `{name}`, or the reverse with false. Unset, each attribute keeps its form."
+    },
+    "astro.frontMatter": {
+      "type": "boolean",
+      "description": "Format the front matter. False keeps it as it is written.",
+      "default": true
+    },
+    "astro.indentBlocks": {
+      "type": "boolean",
+      "description": "Indent the contents of top-level `<script>` and `<style>`.",
+      "default": true
+    },
+    "astro.compress": {
+      "type": "string",
+      "enum": [
+        "jsx",
+        "html",
+        "none"
+      ],
+      "description": "Which whitespace Astro's compiler collapses: the project's `compressHTML`.",
+      "default": "jsx"
+    },
+    "svelte.enabled": {
+      "type": "boolean",
+      "default": true,
+      "description": "Whether to format Svelte files."
+    },
+    "svelte.sortOrder": {
+      "type": "string",
+      "enum": [
+        "options-scripts-markup-styles",
+        "options-scripts-styles-markup",
+        "options-markup-styles-scripts",
+        "options-markup-scripts-styles",
+        "options-styles-markup-scripts",
+        "options-styles-scripts-markup",
+        "scripts-options-markup-styles",
+        "scripts-options-styles-markup",
+        "markup-options-styles-scripts",
+        "markup-options-scripts-styles",
+        "styles-options-markup-scripts",
+        "styles-options-scripts-markup",
+        "scripts-markup-options-styles",
+        "scripts-styles-options-markup",
+        "markup-styles-options-scripts",
+        "markup-scripts-options-styles",
+        "styles-markup-options-scripts",
+        "styles-scripts-options-markup",
+        "scripts-markup-styles-options",
+        "scripts-styles-markup-options",
+        "markup-styles-scripts-options",
+        "markup-scripts-styles-options",
+        "styles-markup-scripts-options",
+        "styles-scripts-markup-options",
+        "none"
+      ],
+      "description": "The order of `<svelte:options>`, the scripts, the markup and the style sheet. `none` keeps them where they are.",
+      "default": "options-scripts-markup-styles"
+    },
+    "svelte.allowShorthand": {
+      "type": "boolean",
+      "description": "Write `name={name}` as `{name}`. False writes `{name}` as `name={name}`.",
+      "default": true
+    },
+    "svelte.indentBlocks": {
+      "type": "boolean",
+      "description": "Indent the contents of `<script>` and `<style>`.",
+      "default": true
+    },
     "handlebars.enabled": {
       "type": "boolean",
       "default": true,
@@ -334,6 +496,20 @@
       "type": "boolean",
       "default": true,
       "description": "Whether to format CSS, SCSS and Less files."
+    },
+    "sass.enabled": {
+      "type": "boolean",
+      "default": true,
+      "description": "Whether to format Sass files."
+    },
+    "sass.dialect": {
+      "type": "string",
+      "enum": [
+        "modern",
+        "legacy"
+      ],
+      "description": "The Sass compilers to support. `\"modern\"`, Dart Sass 1.84.0 and later, lets a line break inside brackets; `\"legacy\"` keeps each statement on one line.",
+      "default": "modern"
     },
     "json.enabled": {
       "type": "boolean",

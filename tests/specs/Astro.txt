@@ -1,0 +1,17 @@
+-- file.astro --
+== should format an astro component ==
+---
+const {title}=Astro.props
+---
+<html><body><h1 class="title">{title}</h1></body></html>
+
+[expect]
+---
+const { title } = Astro.props;
+---
+
+<html>
+  <body>
+    <h1 class="title">{title}</h1>
+  </body>
+</html>
