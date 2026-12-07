@@ -1,0 +1,7 @@
+-- file.html --
+~~ {"tailwind": true, "html.tailwind": false} ~~
+== should not sort tailwind classes in a section that turns it off ==
+<div class="p-4 flex text-red-500 m-2"></div>
+
+[expect]
+<div class="p-4 flex text-red-500 m-2"></div>

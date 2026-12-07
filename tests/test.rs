@@ -168,6 +168,12 @@ fn should_report_invalid_option_values() {
       ConfigKeyValue::Bool(true),
       "js.importOrderSeparation",
     ),
+    // the plugin can't read the style sheet
+    (
+      "tailwind",
+      object(&[("stylesheet", ConfigKeyValue::String("app.css".to_string()))]),
+      "tailwind.stylesheet",
+    ),
   ];
   for (key, value, property_name) in cases {
     let mut config_map = ConfigKeyMap::new();
@@ -209,7 +215,7 @@ fn should_have_schema_matching_tidys_options() {
     expected_names.insert(option.name.to_string());
     expected.push((option.name.to_string(), option));
   }
-  for section in tidy::schema::SECTIONS {
+  for section in tidy::schema::sections() {
     let enabled_name = format!("{section}.enabled");
     assert_eq!(properties[&enabled_name]["default"], true, "{enabled_name}");
     expected_names.insert(enabled_name);

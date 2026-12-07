@@ -56,6 +56,16 @@ const SECTION_FILES: &[SectionFiles] = &[
     file_names: &[],
   },
   SectionFiles {
+    name: "astro",
+    extensions: &["astro"],
+    file_names: &[],
+  },
+  SectionFiles {
+    name: "svelte",
+    extensions: &["svelte"],
+    file_names: &[],
+  },
+  SectionFiles {
     name: "handlebars",
     extensions: &["hbs", "handlebars"],
     file_names: &[],
@@ -63,6 +73,11 @@ const SECTION_FILES: &[SectionFiles] = &[
   SectionFiles {
     name: "css",
     extensions: &["css", "wxss", "pcss", "postcss", "scss", "less"],
+    file_names: &[],
+  },
+  SectionFiles {
+    name: "sass",
+    extensions: &["sass"],
     file_names: &[],
   },
   SectionFiles {
@@ -386,7 +401,7 @@ mod test {
   #[test]
   fn sections_are_tidys() {
     let mut names = SECTION_FILES.iter().map(|section| section.name).collect::<Vec<_>>();
-    let mut expected = tidy::schema::SECTIONS.to_vec();
+    let mut expected = tidy::schema::sections().collect::<Vec<_>>();
     names.sort();
     expected.sort();
     assert_eq!(names, expected);

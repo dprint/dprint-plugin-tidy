@@ -1,0 +1,14 @@
+-- file.sass --
+== should format sass ==
+$color:red
+.a
+  color:$color
+  &:hover
+      color: blue
+
+[expect]
+$color: red
+.a
+  color: $color
+  &:hover
+    color: blue
