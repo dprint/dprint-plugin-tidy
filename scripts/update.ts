@@ -1,9 +1,11 @@
 /**
- * This script checks for any tidy updates and then
- * automatically publishes a new version of the plugin if so.
+ * Checks for a tidy update, bumps the dependency (and the Rust toolchain when
+ * tidy needs a newer one), and runs the checks. Exits 1 when they fail.
+ *
+ * The daily maintenance automation runs this locally, then does any fixing,
+ * review, PR and release itself. Nothing is committed or pushed here.
  */
 import { $, CargoToml, getLatestCrateVersion, semver } from "automation";
-import { aiFixTidyUpdate } from "./ai_fix.ts";
 
 const crateName = "tidy";
 const rootDirPath = $.path(import.meta.dirname!).parentOrThrow();
@@ -27,64 +29,21 @@ const isPatchBump = semver.parse(currentVersion).major === semver.parse(latestVe
   && semver.parse(currentVersion).minor === semver.parse(latestVersion).minor;
 cargoToml.replaceAll(`${crateName} = { version = "${currentVersion}"`, `${crateName} = { version = "${latestVersion}"`);
 
-// Verify the update. A clean patch bump publishes exactly as before. A minor
-// bump always gets an AI review (tidy may have added options or files to the
-// config schema and the file matching without breaking the build), and a patch bump that fails the checks gets an AI fix attempt.
 $.logStep("Running checks (test + clippy + wasm build)...");
 const checks = await runChecks();
-
-if (!isPatchBump || !checks.passed) {
-  if (checks.passed) {
-    $.logStep("Minor tidy update — running AI review for new/changed options...");
-  } else {
-    $.logStep(`${isPatchBump ? "Patch" : "Minor"} update failed the checks — running AI fix...`);
-  }
-  await aiFixTidyUpdate({
-    isPatchBump,
-    fromVersion: currentVersion,
-    toVersion: latestVersion,
-    checksPassed: checks.passed,
-    // hand the failing output to the AI so it can go straight to fixing
-    // instead of re-running the checks just to rediscover the errors.
-    checkOutput: checks.output,
-  });
-
-  // the AI must leave the project in a passing state, otherwise fail the
-  // workflow (nothing gets published and the maintainer is notified).
-  $.logStep("Re-running checks after AI changes...");
-  await assertChecks();
+const bumpKind = isPatchBump ? "patch" : "minor";
+if (!checks.passed) {
+  $.logError("Failed checks output:", checks.output);
 }
+$.log(
+  `Updated tidy ${currentVersion} -> ${latestVersion} (${bumpKind}). Checks ${checks.passed ? "passed" : "failed"}.`,
+);
+Deno.exit(checks.passed ? 0 : 1);
 
-if (Deno.args.includes("--skip-publish")) {
-  Deno.exit(0);
-}
-
-$.logStep(`Committing tidy version bump commit...`);
-await $`git add .`;
-const message = `${isPatchBump ? "fix" : "feat"}: update to tidy ${latestVersion}`;
-await $`git commit -m ${message}`;
-
-$.logStep("Bumping version in Cargo.toml...");
-// reload from disk before bumping: the AI may have edited Cargo.toml, and the
-// in-memory copy loaded at startup is stale. Writing the stale copy here would
-// clobber those edits.
-const releaseCargoToml = new CargoToml(rootDirPath.join("Cargo.toml"));
-releaseCargoToml.bumpCargoTomlVersion(isPatchBump ? "patch" : "minor");
-
-// release
-const newVersion = releaseCargoToml.version();
-$.logStep(`Committing and publishing ${newVersion}...`);
-await $`git add .`;
-await $`git commit -m ${newVersion}`;
-await $`git push origin main`;
-await $`git tag ${newVersion}`;
-await $`git push origin ${newVersion}`;
-
-// the checks that must pass before publishing. clippy is included because
-// Codex runs it with warnings denied, so a clippy warning is as breaking as a
-// test failure, and the wasm release build is included because that is what
-// actually ships. `inheritPiped` + `captureCombined` streams the output to the
-// CI log live while also capturing it so a failure can be handed to the AI.
+// the checks that must pass before releasing. clippy is included because CI
+// denies its warnings, and the wasm release build is included because that is
+// what actually ships. `inheritPiped` + `captureCombined` streams the output
+// live while also capturing it so the failures can be repeated at the end.
 async function runChecks(): Promise<{ passed: boolean; output: string }> {
   const results = [];
   for (const command of checkCommands()) {
@@ -103,14 +62,6 @@ function capture(command: ReturnType<typeof $>) {
     .stderr("inheritPiped")
     .captureCombined()
     .noThrow();
-}
-
-// same checks as `runChecks`, but throws on the first failure so the workflow
-// aborts before anything is committed, tagged, or published.
-async function assertChecks(): Promise<void> {
-  for (const command of checkCommands()) {
-    await command();
-  }
 }
 
 // a function (not a top-level const) so it is hoisted -- `runChecks` is called
