@@ -149,7 +149,7 @@ function buildRefixPrompt(review: ReviewResult): string {
 function describeWiring(): string {
   return [
     `How the plugin is wired (keep all of these consistent with each other):`,
-    `- \`src/configuration/resolve_config.rs\` -> turns the dprint config (dotted keys like \`js.semi\`, or section objects like \`"js": { "semi": false }\`) into the object a \`tidy.json\` has, with the dprint global config as tidy's shared options, and has tidy read it with \`tidy::config::Config::from_value\`, which reports invalid options. \`<section>.enabled\` is handled by the plugin and never reaches tidy. The section names come from \`tidy::schema::SECTIONS\`.`,
+    `- \`src/configuration/resolve_config.rs\` -> turns the dprint config (dotted keys like \`js.semi\`, or section objects like \`"js": { "semi": false }\`) into the object a \`tidy.json\` has, with the dprint global config as tidy's shared options, and has tidy read it with \`tidy::config::Config::from_value\`, which reports invalid options. \`<section>.enabled\` is handled by the plugin and never reaches tidy. The section names come from \`tidy::schema::sections()\`.`,
     `- \`src/configuration/configuration.rs\` -> the resolved \`Configuration\`, holding the \`tidy::Options\` (and those for CRLF files with \`newLineKind: "auto"\`).`,
     `- \`src/file_kind.rs\` -> \`SECTION_FILES\`, the extensions and file names dprint sends to the plugin per section, and \`language_of\`, which classifies a file with \`tidy::Language::file\`.`,
     `- \`src/format_text.rs\` -> formats with \`tidy::Formatter::format\` and turns a \`tidy::Error\` into a \`FormatError\`.`,
