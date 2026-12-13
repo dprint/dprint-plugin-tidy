@@ -4,8 +4,8 @@
 
 Adapter for [tidy](https://github.com/lukeed/tidy) for use as a formatting plugin in [dprint](https://github.com/dprint/dprint). tidy formats in Prettier's style, and this plugin uses it for:
 
-- HTML (and MJML), Vue and Handlebars
-- CSS, SCSS and Less
+- HTML (and MJML), Vue, Astro, Svelte and Handlebars
+- CSS, SCSS, Less and Sass
 - JSON, JSONC and JSON5
 - YAML, TOML, XML (and SVG) and INI (and gitconfig)
 - GraphQL

@@ -7,7 +7,7 @@ homepage = "https://github.com/dprint/dprint-plugin-tidy"
 keywords = ["formatting", "formatter", "tidy", "prettier", "html"]
 license = "MIT"
 repository = "https://github.com/dprint/dprint-plugin-tidy"
-description = "HTML, Vue, Handlebars, CSS, JSON, YAML, TOML, XML, GraphQL, INI, Dockerfile, Markdown, JavaScript and TypeScript formatter for dprint via tidy."
+description = "HTML, Vue, Astro, Svelte, Handlebars, CSS, Sass, JSON, YAML, TOML, XML, GraphQL, INI, Dockerfile, Markdown, JavaScript and TypeScript formatter for dprint via tidy."
 
 [lib]
 crate-type = ["lib", "cdylib"]
