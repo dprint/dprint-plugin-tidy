@@ -4,20 +4,17 @@
   "type": "object",
   "x-plugin": {
     "displayName": "tidy",
-    "description": "tidy (HTML/Vue/Astro/Svelte/Handlebars/CSS/SCSS/Less/Sass/JSON/YAML/TOML/XML/GraphQL/INI/Dockerfile/Markdown/JS/TS) wrapper plugin.",
+    "description": "tidy (HTML/Vue/Handlebars/CSS/SCSS/Less/JSON/YAML/TOML/XML/GraphQL/INI/Dockerfile/Markdown/JS/TS) wrapper plugin.",
     "keywords": [
       "tidy",
       "prettier",
       "html",
       "vue",
-      "astro",
-      "svelte",
       "handlebars",
       "mjml",
       "css",
       "scss",
       "less",
-      "sass",
       "json",
       "yaml",
       "toml",
@@ -35,15 +32,12 @@
       "html",
       "htm",
       "vue",
-      "astro",
-      "svelte",
       "mjml",
       "hbs",
       "handlebars",
       "css",
       "scss",
       "less",
-      "sass",
       "json",
       "jsonc",
       "json5",
@@ -141,7 +135,7 @@
       ]
     },
     {
-      "title": "CSS, SCSS and Less",
+      "title": "CSS, SCSS, Less and Sass",
       "properties": [
         "css.enabled"
       ]
@@ -872,7 +866,7 @@
     "dockerfile.enabled": {
       "type": "boolean",
       "default": true,
-      "description": "Whether to format Dockerfiles."
+      "description": "Whether to format Dockerfiles files."
     },
     "dockerfile.indentStages": {
       "type": "boolean",
