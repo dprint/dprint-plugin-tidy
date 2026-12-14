@@ -1,4 +1,5 @@
 fn main() {
+  println!("cargo:rerun-if-changed=build.rs");
   // tidy's parsers and printers are recursive, and the 1 MiB stack Rust gives a
   // Wasm module overflows at a few hundred levels of nesting in some languages
   // (ex. YAML), which traps and stops the whole `dprint fmt` run
