@@ -75,7 +75,7 @@ Every language is formatted by default. To have the plugin leave the files of a 
 }
 ```
 
-The sections are `html`, `vue`, `astro`, `svelte`, `handlebars`, `css`, `sass`, `json`, `yaml`, `toml`, `xml`, `markdown`, `dockerfile`, `ini`, `graphql`, and `js`. MJML is part of `html`, SCSS and Less are part of `css`, and TypeScript is part of `js`.
+The sections are `html`, `vue`, `astro`, `svelte`, `handlebars`, `css`, `sass`, `json`, `yaml`, `toml`, `xml`, `markdown`, `dockerfile`, `ini`, `graphql`, and `js`. MJML is part of `html`, SCSS and Less are part of `css`, and TypeScript is part of `js`. Sass has its own `sass` section, so `css.enabled` doesn't turn it off, but the options set for `css` (ex. `css.indent`) apply to Sass files too, unless `sass` sets them.
 
 A disabled language's files are no longer matched by this plugin, so dprint formats them with the next plugin that matches them, if any. This only decides which files are formatted: code embedded in a file of an enabled language is still formatted (ex. the `<script>` of an HTML file when `js.enabled` is `false`).
 

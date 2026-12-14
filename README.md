@@ -52,7 +52,7 @@ The options and their defaults are the ones a [`tidy.json`](https://tidy.lukeed.
 
 dprint's global `lineWidth`, `indentWidth`, `useTabs` and `newLineKind` are used as tidy's `width`, `indent`, `tabs` and `eol` when they're set, and tidy's defaults otherwise. With `"newLineKind": "auto"`, a file keeps the line endings it has.
 
-Each section has an `enabled` option, which is `true` by default: `html`, `vue`, `astro`, `svelte`, `handlebars`, `css`, `sass`, `json`, `yaml`, `toml`, `xml`, `markdown`, `dockerfile`, `ini`, `graphql` and `js`.
+Each section has an `enabled` option, which is `true` by default: `html`, `vue`, `astro`, `svelte`, `handlebars`, `css`, `sass`, `json`, `yaml`, `toml`, `xml`, `markdown`, `dockerfile`, `ini`, `graphql` and `js`. Sass has its own `sass` section, so `"css.enabled": false` doesn't turn it off, but the options set for `css` (ex. `"css.indent": 4`) apply to Sass files too, unless `sass` sets them.
 
 `tailwind` sorts Tailwind CSS classes with Tailwind CSS's own theme. The plugin can't read files, so `tailwind.stylesheet` isn't supported.
 

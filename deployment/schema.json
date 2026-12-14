@@ -141,7 +141,7 @@
       ]
     },
     {
-      "title": "CSS, SCSS, Less and Sass",
+      "title": "CSS, SCSS and Less",
       "properties": [
         "css.enabled"
       ]
@@ -872,7 +872,7 @@
     "dockerfile.enabled": {
       "type": "boolean",
       "default": true,
-      "description": "Whether to format Dockerfiles files."
+      "description": "Whether to format Dockerfiles."
     },
     "dockerfile.indentStages": {
       "type": "boolean",
